@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Team Bonus Calculator — Leverage Planning</title>
+<style>
+  :root {
+    --forest: #2B4238;
+    --forest-deep: #1A2A23;
+    --ochre: #B8793A;
+    --ochre-deep: #8F5A24;
+    --cream: #F6F2EB;
+    --paper: #FBF8F2;
+    --surface: #FFFFFF;
+    --charcoal: #1F1D1A;
+    --stone: #6F6A62;
+    --stone-light: #A6A199;
+    --rule: #D4CBB9;
+    --green-bg: #DCEBD9;
+    --green-tx: #2B4238;
+    --red: #B23B3B;
+    --red-bg: #F4DCDC;
+    --red-tx: #7A2A2A;
+    --shadow: 0 2px 10px rgba(31,29,26,0.06);
+    --shadow-lg: 0 14px 40px rgba(31,29,26,0.12);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--cream);
+    color: var(--charcoal);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+
+  header {
+    background: linear-gradient(135deg, var(--forest-deep), var(--forest));
+    color: var(--cream);
+    padding: 40px 24px 36px;
+  }
+  header .inner { max-width: 1200px; margin: 0 auto; }
+  .eyebrow {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 12px; letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--ochre); margin-bottom: 12px;
+  }
+  h1 { margin: 0 0 8px; font-size: 32px; font-weight: 700; letter-spacing: -0.02em; }
+  header p { margin: 0; opacity: 0.88; font-size: 15px; max-width: 70ch; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    padding: 22px 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+  }
+  .card h2 {
+    margin: 0 0 4px; font-size: 17px; color: var(--forest); font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .card .sub { color: var(--stone); font-size: 13px; margin-bottom: 18px; }
+
+  /* ---- Plan summary (plain English) ---- */
+  details.summary-card { padding: 0; overflow: hidden; }
+  details.summary-card > summary {
+    list-style: none; cursor: pointer; padding: 20px 24px;
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--paper); border-radius: 12px;
+  }
+  details.summary-card[open] > summary { border-bottom: 1px solid var(--rule); border-radius: 12px 12px 0 0; }
+  details.summary-card > summary::-webkit-details-marker { display: none; }
+  details.summary-card > summary h2 { margin: 0; }
+  details.summary-card > summary .chev { color: var(--ochre); font-size: 13px; transition: transform 0.2s; }
+  details.summary-card[open] > summary .chev { transform: rotate(90deg); }
+  .summary-body { padding: 8px 28px 26px; }
+
+  .how-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 18px 0 8px; }
+  @media (max-width: 760px) { .how-grid { grid-template-columns: 1fr; } }
+  .how-step { border-top: 2px solid var(--ochre); padding-top: 14px; }
+  .how-step .n { font-family: ui-monospace, monospace; font-size: 12px; letter-spacing: 0.16em; color: var(--ochre-deep); }
+  .how-step .t { font-size: 17px; font-weight: 700; color: var(--forest); margin: 6px 0 6px; }
+  .how-step .b { font-size: 13.5px; color: var(--charcoal); }
+
+  .summary-body h3 {
+    font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--ochre-deep); margin: 26px 0 8px; font-weight: 700;
+  }
+  .summary-body p { font-size: 14px; margin: 0 0 10px; max-width: 80ch; }
+  .summary-body ul { font-size: 14px; margin: 0 0 10px; padding-left: 20px; }
+  .summary-body li { margin-bottom: 6px; }
+  .summary-body .accent { color: var(--forest); font-weight: 600; }
+
+  .timeline-strip {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 12px;
+  }
+  @media (max-width: 760px) { .timeline-strip { grid-template-columns: 1fr 1fr; } }
+  .tl { border-top: 1px solid var(--rule); padding-top: 10px; }
+  .tl .d { font-family: ui-monospace, monospace; font-size: 11px; letter-spacing: 0.12em; color: var(--ochre-deep); text-transform: uppercase; }
+  .tl .e { font-size: 14px; font-weight: 600; color: var(--charcoal); margin-top: 4px; }
+  .tl .a { font-size: 13px; color: var(--forest); font-weight: 700; margin-top: 2px; }
+
+  /* ---- Scenario controls ---- */
+  .toggle-row {
+    display: inline-flex; gap: 4px; background: var(--cream);
+    padding: 3px; border-radius: 8px; border: 1px solid var(--rule); margin-bottom: 14px;
+  }
+  .toggle-row button {
+    padding: 7px 14px; font-size: 12.5px; font-weight: 600; border: none;
+    background: transparent; color: var(--stone); border-radius: 6px; cursor: pointer; font-family: inherit;
+  }
+  .toggle-row button.active { background: var(--surface); color: var(--forest); box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+
+  .preset-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .preset-btn {
+    padding: 6px 11px; font-size: 12px; background: var(--cream); border: 1px solid var(--rule);
+    border-radius: 6px; cursor: pointer; font-weight: 600; font-family: inherit; color: var(--charcoal);
+  }
+  .preset-btn:hover { background: var(--paper); border-color: var(--ochre); color: var(--ochre-deep); }
+
+  .scenario-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 700px) { .scenario-grid { grid-template-columns: 1fr; } }
+  .yr-control { border: 1px solid var(--rule); border-radius: 10px; padding: 14px; background: var(--paper); }
+  .yr-control .yh { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .yr-control .yh .y { font-family: ui-monospace, monospace; font-size: 12px; letter-spacing: 0.14em; color: var(--ochre-deep); text-transform: uppercase; }
+  .yr-control .yh .tg { font-size: 11px; color: var(--stone); }
+  .field label { display: block; font-size: 11px; font-weight: 700; color: var(--charcoal); margin-bottom: 4px; }
+  .input-wrap { position: relative; }
+  .input-wrap .prefix, .input-wrap .suffix { position: absolute; top: 50%; transform: translateY(-50%); color: var(--stone); font-size: 13px; pointer-events: none; }
+  .input-wrap .prefix { left: 11px; }
+  .input-wrap .suffix { right: 11px; }
+  .input-wrap.has-prefix input { padding-left: 22px; }
+  .input-wrap.has-suffix input { padding-right: 24px; }
+  input[type="text"], input[type="number"], input[type="date"], select {
+    width: 100%; padding: 9px 11px; font-size: 13px; border: 1.5px solid var(--rule);
+    border-radius: 6px; background: white; color: var(--charcoal); font-family: inherit;
+  }
+  input:focus, select:focus { outline: none; border-color: var(--ochre); }
+
+  .gate-line { margin-top: 10px; }
+  .gate-line select { padding: 6px 8px; font-size: 12px; }
+  .gate-status {
+    display: inline-block; margin-top: 8px; padding: 3px 9px; border-radius: 10px;
+    font-size: 11px; font-weight: 700; font-family: ui-monospace, monospace; letter-spacing: 0.02em;
+  }
+  .gate-status.pass { background: var(--green-bg); color: var(--green-tx); }
+  .gate-status.fail { background: var(--red-bg); color: var(--red-tx); }
+
+  /* ---- Pool result cards ---- */
+  .pool-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 4px; }
+  @media (max-width: 760px) { .pool-grid { grid-template-columns: 1fr 1fr; } }
+  .pool-card { border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; background: var(--paper); }
+  .pool-card.total { background: var(--forest); border-color: var(--forest); }
+  .pool-card .pl { font-family: ui-monospace, monospace; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ochre-deep); }
+  .pool-card.total .pl { color: var(--ochre); }
+  .pool-card .pa { font-size: 26px; font-weight: 700; color: var(--forest); margin-top: 3px; letter-spacing: -0.01em; }
+  .pool-card.total .pa { color: var(--cream); }
+  .pool-card .pd { font-size: 11px; color: var(--stone); margin-top: 3px; }
+  .pool-card.total .pd { color: rgba(246,242,235,0.8); }
+  .pool-card.zero .pa { color: var(--stone-light); }
+
+  /* ---- Roster ---- */
+  .roster-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 14px; }
+  .roster-actions .field { margin: 0; }
+  .roster-actions input[type="number"] { width: 70px; }
+  .roster-actions input[type="date"] { width: 150px; }
+  .btn {
+    padding: 9px 14px; font-size: 13px; font-weight: 700; border-radius: 7px; cursor: pointer;
+    font-family: inherit; border: 1.5px solid var(--forest); background: var(--forest); color: var(--cream);
+  }
+  .btn:hover { background: var(--forest-deep); }
+  .btn.ghost { background: transparent; color: var(--forest); }
+  .btn.ghost:hover { background: var(--paper); }
+  .btn.sm { padding: 6px 11px; font-size: 12px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--rule); }
+  th {
+    background: var(--paper); color: var(--ochre-deep); font-weight: 700; font-size: 10.5px;
+    text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap;
+  }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.ctr { text-align: center; }
+  tr.foot td { background: var(--cream); font-weight: 700; color: var(--forest); border-top: 2px solid var(--forest); border-bottom: none; }
+  .roster-table input[type="text"] { border: 1px solid transparent; background: transparent; padding: 6px 8px; }
+  .roster-table input[type="text"]:hover { border-color: var(--rule); background: white; }
+  .roster-table input[type="text"]:focus { border-color: var(--ochre); background: white; }
+  .roster-table input[type="date"] { padding: 6px 8px; font-size: 12px; }
+  .roster-table td { vertical-align: middle; }
+  .x-btn { border: none; background: transparent; color: var(--red); cursor: pointer; font-size: 16px; line-height: 1; padding: 4px 8px; border-radius: 5px; }
+  .x-btn:hover { background: var(--red-bg); }
+  .pts-cell { font-variant-numeric: tabular-nums; color: var(--stone); font-size: 12px; white-space: nowrap; }
+  .pay-cell { font-variant-numeric: tabular-nums; }
+  .pay-total { font-weight: 700; color: var(--forest); }
+  .not-vested { color: var(--red); font-size: 11px; font-style: italic; }
+
+  .perpt-banner {
+    display: flex; gap: 18px; flex-wrap: wrap; padding: 12px 16px; background: var(--paper);
+    border: 1px solid var(--rule); border-radius: 8px; margin-bottom: 14px; font-size: 13px;
+  }
+  .perpt-banner .pp { }
+  .perpt-banner .pp .k { font-family: ui-monospace, monospace; font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ochre-deep); }
+  .perpt-banner .pp .v { font-size: 17px; font-weight: 700; color: var(--forest); }
+
+  .note { font-size: 12px; color: var(--stone); margin-top: 12px; line-height: 1.6; }
+  .note strong { color: var(--charcoal); }
+
+  /* advanced */
+  details.advanced { border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; margin-bottom: 20px; background: var(--surface); }
+  details.advanced > summary {
+    list-style: none; cursor: pointer; padding: 14px 20px; font-weight: 700; color: var(--forest);
+    background: var(--paper); font-size: 14px; display: flex; justify-content: space-between; align-items: center;
+  }
+  details.advanced > summary::-webkit-details-marker { display: none; }
+  details.advanced > summary .chev { color: var(--ochre); font-size: 12px; }
+  details.advanced[open] > summary .chev { transform: rotate(90deg); }
+  details.advanced .abody { padding: 20px; }
+  details.advanced h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ochre-deep); margin: 18px 0 8px; }
+  details.advanced h3:first-child { margin-top: 0; }
+  .adv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 700px) { .adv-grid { grid-template-columns: 1fr; } }
+  .reset-btn { background: transparent; color: var(--ochre-deep); border: none; cursor: pointer; font-size: 12px; font-family: inherit; font-weight: 700; text-decoration: underline; margin-top: 14px; }
+
+  .footnote { font-size: 11.5px; color: var(--stone); line-height: 1.7; margin-top: 8px; }
+  .footnote p { margin: 0 0 8px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="inner">
+    <div class="eyebrow">Leverage Planning &middot; 2027–2029</div>
+    <h1>Team Bonus Calculator</h1>
+    <p>Play with the plan. Change who's on the team and when they were hired, dial revenue up or down, and watch how the $2,000,000 team pool gets split. Built so anyone on the team can pick it up and try their own scenarios.</p>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ============ PLAIN-ENGLISH SUMMARY ============ -->
+  <details class="card summary-card" open>
+    <summary>
+      <h2>How the team bonus works — in plain words</h2>
+      <span class="chev">▸</span>
+    </summary>
+    <div class="summary-body">
+      <p>There's a <span class="accent">$2,000,000 bonus pool</span> for the team across three years (2027, 2028, 2029). It's split into three annual payments, and the whole thing is shared out by a simple points system. No multipliers, no salary scaling — an advisor and an admin hired the same month earn the same bonus.</p>
+
+      <div class="how-grid">
+        <div class="how-step">
+          <div class="n">RULE 01</div>
+          <div class="t">Every month earns a point</div>
+          <div class="b">One point for every month you're employed. Advisor, admin, trainer, coach — same deal.</div>
+        </div>
+        <div class="how-step">
+          <div class="n">RULE 02</div>
+          <div class="t">Six months unlocks them</div>
+          <div class="b">Points don't count until month six. Hit it and the first five get credited too. Leave before then, you walk away with nothing.</div>
+        </div>
+        <div class="how-step">
+          <div class="n">RULE 03</div>
+          <div class="t">Your share is your points</div>
+          <div class="b">Each year: your points ÷ everyone's points × that year's pool. The more months you've put in, the bigger your slice.</div>
+        </div>
+      </div>
+
+      <h3>The pool pays bigger over time</h3>
+      <p>The pool is weighted toward the back end — most of the company gets built in Year 3, so most of the bonus pays in Year 3.</p>
+      <ul>
+        <li><strong>Year 1 (2027)</strong> — 10% of the pool = <span class="accent">$200,000</span></li>
+        <li><strong>Year 2 (2028)</strong> — 25% of the pool = <span class="accent">$500,000</span></li>
+        <li><strong>Year 3 (2029)</strong> — 65% of the pool = <span class="accent">$1,300,000</span></li>
+      </ul>
+
+      <h3>Each year's payment depends on revenue</h3>
+      <p>Bonuses pay against annual revenue versus target. It's a curve, not a cliff:</p>
+      <ul>
+        <li><strong>Below 70% of target</strong> → that year pays <span class="accent">$0</span> (we have to clear the floor first).</li>
+        <li><strong>At 70% (threshold)</strong> → 50% of that year's pool.</li>
+        <li><strong>At 100% (target)</strong> → the full pool pays.</li>
+        <li><strong>At 120% (stretch) or above</strong> → 1.5× the pool, capped there.</li>
+      </ul>
+      <p>In between it scales straight up — hit 99% of target and you still get ~98% of the bonus.</p>
+
+      <h3>Two more things</h3>
+      <ul>
+        <li><strong>The 35% margin gate.</strong> We only pay when the business can afford to — each year has to clear a 35% EBITDA margin. Miss it and that year rolls forward to re-test the next year (same idea as catch-up below).</li>
+        <li><strong>Catch-up on a slow year.</strong> Miss a revenue year and the plan re-tests at the next measurement date. If cumulative performance recovers, the missed money pays out then — split among whoever's vested at that point. So a slow year doesn't kill the plan; it just shifts later and gets shared more widely.</li>
+      </ul>
+
+      <h3>The timeline</h3>
+      <div class="timeline-strip">
+        <div class="tl"><div class="d">Jan 2027</div><div class="e">Plan begins</div><div class="a">Measurement starts</div></div>
+        <div class="tl"><div class="d">By Mar 15, 2028</div><div class="e">Year 1 payment</div><div class="a">10% of pool</div></div>
+        <div class="tl"><div class="d">By Mar 15, 2029</div><div class="e">Year 2 payment</div><div class="a">25% of pool</div></div>
+        <div class="tl"><div class="d">By Mar 15, 2030</div><div class="e">Year 3 payment</div><div class="a">65% of pool</div></div>
+      </div>
+      <p class="note">You have to be employed on each March 15 payment date to receive that year's tranche. Leave before then and that tranche forfeits.</p>
+    </div>
+  </details>
+
+  <!-- ============ REVENUE SCENARIO ============ -->
+  <div class="card">
+    <h2>1. Set the revenue scenario</h2>
+    <div class="sub">How did we do against target each year? This drives how much of the pool actually pays out.</div>
+
+    <div class="toggle-row">
+      <button id="modePercent" class="active">Enter % of target</button>
+      <button id="modeDollar">Enter $ revenue</button>
+    </div>
+
+    <div class="preset-row">
+      <button class="preset-btn" data-preset="base">Hit Plan (100%)</button>
+      <button class="preset-btn" data-preset="strong">Strong (110%)</button>
+      <button class="preset-btn" data-preset="stretch">Stretch (120%)</button>
+      <button class="preset-btn" data-preset="threshold">At Threshold (70%)</button>
+      <button class="preset-btn" data-preset="weak">Below Threshold</button>
+      <button class="preset-btn" data-preset="recovery">Slow Y1 / Recovery</button>
+      <button class="preset-btn" data-preset="downside">Downside</button>
+    </div>
+
+    <div class="scenario-grid" id="scenarioGrid"></div>
+  </div>
+
+  <!-- ============ POOL RESULT ============ -->
+  <div class="card">
+    <h2>2. What the pool pays this scenario</h2>
+    <div class="sub">The $2M pool, after applying the revenue curve and margin gate to each year.</div>
+    <div class="pool-grid" id="poolGrid"></div>
+    <div class="note" id="poolNote"></div>
+  </div>
+
+  <!-- ============ ROSTER ============ -->
+  <div class="card">
+    <h2>3. Build the team</h2>
+    <div class="sub">Add people and set when they were hired. Earlier hires accumulate more points. The default team scales to 25 people by the end of Year 3, with 6 starting on day one. (Plan starts Jan 1, 2027.)</div>
+
+    <div class="roster-actions">
+      <button class="btn sm" id="addPerson">+ Add one person</button>
+      <div class="field">
+        <label>Add a group of</label>
+        <input type="number" id="groupCount" value="3" min="1" max="50">
+      </div>
+      <div class="field">
+        <label>hired on</label>
+        <input type="date" id="groupDate" value="2027-01-01">
+      </div>
+      <button class="btn sm ghost" id="addGroup">+ Add group</button>
+    </div>
+
+    <div class="perpt-banner" id="perptBanner"></div>
+
+    <div style="overflow-x:auto;">
+      <table class="roster-table">
+        <thead>
+          <tr>
+            <th style="min-width:120px;">Employee</th>
+            <th style="min-width:160px;">Hire date</th>
+            <th class="ctr">Points<br>Y1 / Y2 / Y3</th>
+            <th class="num">Pay Y1</th>
+            <th class="num">Pay Y2</th>
+            <th class="num">Pay Y3</th>
+            <th class="num">3-Yr total</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="rosterBody"></tbody>
+        <tfoot id="rosterFoot"></tfoot>
+      </table>
+    </div>
+    <div class="note"><strong>Points Y1 / Y2 / Y3</strong> are cumulative months of service by each year-end (a Jan-2027 hire reaches 12 / 24 / 36). A dash means not yet past the 6-month cliff at that year-end, so no points that year.</div>
+  </div>
+
+  <!-- ============ ADVANCED ============ -->
+  <details class="advanced">
+    <summary><span>Plan parameters (advanced)</span><span class="chev">▸</span></summary>
+    <div class="abody">
+      <h3>Pool &amp; weighting</h3>
+      <div class="adv-grid">
+        <div class="field"><label>Team pool ($)</label><div class="input-wrap has-prefix"><span class="prefix">$</span><input type="number" id="poolTeam" value="2000000" step="50000"></div></div>
+        <div class="field"><label>Y1 weight (%)</label><input type="number" id="w1" value="10" step="1"></div>
+        <div class="field"><label>Y2 weight (%)</label><input type="number" id="w2" value="25" step="1"></div>
+        <div class="field"><label>Y3 weight (%)</label><input type="number" id="w3" value="65" step="1"></div>
+      </div>
+
+      <h3>Revenue targets ($)</h3>
+      <div class="adv-grid">
+        <div class="field"><label>Y1 target</label><div class="input-wrap has-prefix"><span class="prefix">$</span><input type="number" id="tgt1" value="4300000" step="10000"></div></div>
+        <div class="field"><label>Y2 target</label><div class="input-wrap has-prefix"><span class="prefix">$</span><input type="number" id="tgt2" value="15700000" step="10000"></div></div>
+        <div class="field"><label>Y3 target</label><div class="input-wrap has-prefix"><span class="prefix">$</span><input type="number" id="tgt3" value="29600000" step="10000"></div></div>
+      </div>
+
+      <h3>Payout curve</h3>
+      <div class="adv-grid">
+        <div class="field"><label>Threshold achievement (%)</label><input type="number" id="threshAch" value="70"></div>
+        <div class="field"><label>Threshold payout (%)</label><input type="number" id="threshPay" value="50"></div>
+        <div class="field"><label></label></div>
+        <div class="field"><label>Target achievement (%)</label><input type="number" id="tgtAch" value="100"></div>
+        <div class="field"><label>Target payout (%)</label><input type="number" id="tgtPay" value="100"></div>
+        <div class="field"><label></label></div>
+        <div class="field"><label>Stretch achievement (%)</label><input type="number" id="stretchAch" value="120"></div>
+        <div class="field"><label>Stretch payout (%)</label><input type="number" id="stretchPay" value="150"></div>
+        <div class="field"><label></label></div>
+      </div>
+
+      <h3>Service rules</h3>
+      <div class="adv-grid">
+        <div class="field"><label>Plan start date</label><input type="date" id="planStart" value="2027-01-01"></div>
+        <div class="field"><label>Vesting cliff (months)</label><input type="number" id="minService" value="6" min="0" max="12"></div>
+        <div class="field"><label>Model catch-up across years</label>
+          <select id="useCatchup"><option value="yes" selected>Yes (re-test cumulative)</option><option value="no">No (each year stands alone)</option></select>
+        </div>
+      </div>
+
+      <button class="reset-btn" id="resetBtn">Reset all to plan defaults</button>
+    </div>
+  </details>
+
+  <div class="footnote">
+    <p><strong>How the math runs.</strong> Each year's pool = total pool × that year's weight. The revenue curve and 35% margin gate decide what % of that pool actually pays. If catch-up is on, a missed year is re-tested on cumulative revenue at the next measurement date and any recovered amount is added to that later year's pool — so it's shared among everyone vested by then. Each year's pool is then divided by the team's total points that year to get $/point, and your pay = your points × $/point.</p>
+    <p><strong>Illustrative only.</strong> Final payouts are determined by the board based on audited financials and the plan document. Defaults reflect the base-case revenue targets ($4.3M / $15.7M / $29.6M) and the $2M / 10-25-65 team pool. See the Team Bonus Plan deck for the definitive plan language.</p>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => (n==null||isNaN(n)) ? '—' : (n<0?'-':'') + '$' + Math.round(Math.abs(n)).toLocaleString();
+const fmtShort = (n) => {
+  if (n==null||isNaN(n)) return '—';
+  const a = Math.abs(n);
+  if (a >= 1e6) return '$' + (n/1e6).toFixed(2) + 'M';
+  if (a >= 1e3) return '$' + Math.round(n/1e3) + 'K';
+  return '$' + Math.round(n);
+};
+const pctWhole = (n) => (n==null||isNaN(n)) ? '—' : (n*100).toFixed(0) + '%';
+
+const YEARS = [1,2,3];
+const YEAR_LABELS = { 1: '2027', 2: '2028', 3: '2029' };
+
+let mode = 'percent';
+let roster = [];
+let nextId = 1;
+
+// ---------- scenario grid build ----------
+function buildScenarioGrid() {
+  const g = $('scenarioGrid');
+  g.innerHTML = '';
+  YEARS.forEach(y => {
+    const tgt = +$('tgt'+y).value;
+    const div = document.createElement('div');
+    div.className = 'yr-control';
+    div.innerHTML = `
+      <div class="yh"><span class="y">Year ${y} · ${YEAR_LABELS[y]}</span><span class="tg">target ${fmtShort(tgt)}</span></div>
+      <div class="field" data-mode="percent">
+        <label>Revenue as % of target</label>
+        <div class="input-wrap has-suffix"><input type="number" id="pct${y}" value="100" step="1" min="0"><span class="suffix">%</span></div>
+      </div>
+      <div class="field" data-mode="dollar" style="display:none;">
+        <label>Revenue ($)</label>
+        <div class="input-wrap has-prefix"><span class="prefix">$</span><input type="number" id="rev${y}" value="${tgt}" step="100000" min="0"></div>
+      </div>
+      <div class="gate-line field">
+        <label>35% margin gate</label>
+        <select id="gate${y}"><option value="pass" selected>Pass — bonus can pay</option><option value="fail">Fail — year holds</option></select>
+      </div>
+      <div class="gate-status" id="gatestat${y}"></div>
+    `;
+    g.appendChild(div);
+  });
+  applyModeVisibility();
+  wireScenarioInputs();
+}
+function applyModeVisibility() {
+  document.querySelectorAll('[data-mode="percent"]').forEach(e => e.style.display = mode==='percent'?'block':'none');
+  document.querySelectorAll('[data-mode="dollar"]').forEach(e => e.style.display = mode==='dollar'?'block':'none');
+}
+function wireScenarioInputs() {
+  YEARS.forEach(y => {
+    ['pct'+y,'rev'+y,'gate'+y].forEach(id => { if($(id)){ $(id).addEventListener('input', calculate); $(id).addEventListener('change', calculate);} });
+  });
+}
+
+$('modePercent').addEventListener('click', () => { syncModeValues('percent'); mode='percent'; $('modePercent').classList.add('active'); $('modeDollar').classList.remove('active'); applyModeVisibility(); calculate(); });
+$('modeDollar').addEventListener('click', () => { syncModeValues('dollar'); mode='dollar'; $('modeDollar').classList.add('active'); $('modePercent').classList.remove('active'); applyModeVisibility(); calculate(); });
+// keep the two entry modes consistent when switching
+function syncModeValues(toMode) {
+  YEARS.forEach(y => {
+    const tgt = +$('tgt'+y).value || 0;
+    if (toMode === 'dollar') { // copy percent -> dollar
+      const p = +$('pct'+y).value || 0; if($('rev'+y)) $('rev'+y).value = Math.round(tgt * p/100);
+    } else { // copy dollar -> percent
+      const r = +$('rev'+y).value || 0; if($('pct'+y)) $('pct'+y).value = tgt>0 ? +( (r/tgt*100).toFixed(1) ) : 0;
+    }
+  });
+}
+
+// ---------- presets ----------
+const presets = {
+  base:      { r:[1.00,1.00,1.00], g:['pass','pass','pass'] },
+  strong:    { r:[1.10,1.10,1.10], g:['pass','pass','pass'] },
+  stretch:   { r:[1.20,1.20,1.20], g:['pass','pass','pass'] },
+  threshold: { r:[0.70,0.70,0.70], g:['pass','pass','pass'] },
+  weak:      { r:[0.60,0.60,0.60], g:['fail','fail','fail'] },
+  recovery:  { r:[0.65,1.00,1.00], g:['fail','pass','pass'] },
+  downside:  { r:[0.40,0.45,0.50], g:['fail','fail','fail'] },
+};
+document.querySelectorAll('.preset-btn[data-preset]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const p = presets[btn.dataset.preset];
+    YEARS.forEach((y,i) => {
+      const tgt = +$('tgt'+y).value || 0;
+      if ($('pct'+y)) $('pct'+y).value = (p.r[i]*100).toFixed(0);
+      if ($('rev'+y)) $('rev'+y).value = Math.round(tgt * p.r[i]);
+      $('gate'+y).value = p.g[i];
+    });
+    calculate();
+  });
+});
+
+// ---------- roster ----------
+function addPerson(hire) {
+  roster.push({ id: nextId++, hire: hire||'2027-01-01' });
+}
+function clearRoster(){ roster = []; }
+
+// expand a [date, count] list into a flat array of hire dates
+function expand(pairs){ return pairs.flatMap(([d,n]) => Array(n).fill(d)); }
+
+// default roster: 25 by end of Y3, 6 on day one, spread across the three years
+const defaultRoster = expand([
+  ['2027-01-01',6],['2027-05-01',1],['2027-09-01',1],
+  ['2028-01-01',2],['2028-05-01',2],['2028-09-01',2],
+  ['2029-01-01',4],['2029-04-01',4],['2029-07-01',3],
+]);
+$('addPerson').addEventListener('click', () => { addPerson(); renderRoster(); calculate(); });
+$('addGroup').addEventListener('click', () => {
+  const n = Math.max(1, Math.min(50, +$('groupCount').value||1));
+  const d = $('groupDate').value || '2027-01-01';
+  for (let i=0;i<n;i++) addPerson(d);
+  renderRoster(); calculate();
+});
+
+function renderRoster() {
+  const tb = $('rosterBody');
+  tb.innerHTML = '';
+  roster.forEach((p, idx) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td style="font-weight:600;">Employee ${idx+1}</td>
+      <td><input type="date" data-id="${p.id}" data-f="hire" value="${p.hire}"></td>
+      <td class="ctr pts-cell" id="pts-${p.id}">—</td>
+      <td class="num pay-cell" id="pay1-${p.id}">—</td>
+      <td class="num pay-cell" id="pay2-${p.id}">—</td>
+      <td class="num pay-cell" id="pay3-${p.id}">—</td>
+      <td class="num pay-cell pay-total" id="payt-${p.id}">—</td>
+      <td><button class="x-btn" data-del="${p.id}" title="Remove">×</button></td>
+    `;
+    tb.appendChild(tr);
+  });
+  // wire editors
+  tb.querySelectorAll('input[data-id]').forEach(inp => {
+    inp.addEventListener('input', e => {
+      const id = +e.target.dataset.id, f = e.target.dataset.f;
+      const person = roster.find(x => x.id===id); if(person){ person[f]=e.target.value; calculate(); }
+    });
+  });
+  tb.querySelectorAll('[data-del]').forEach(b => {
+    b.addEventListener('click', e => { const id=+e.target.dataset.del; roster=roster.filter(x=>x.id!==id); renderRoster(); calculate(); });
+  });
+}
+
+// ---------- core math ----------
+function payoutCurve(a, c) {
+  if (a < c.ta) return 0;
+  if (a < c.gta) return c.tp + (a - c.ta)/(c.gta - c.ta)*(c.gtp - c.tp);
+  if (a < c.sa)  return c.gtp + (a - c.gta)/(c.sa - c.gta)*(c.sp - c.gtp);
+  return c.sp;
+}
+function monthsSincePlanStart(yearIndex, planStart, hireDate) {
+  const yearEndMonth = (yearIndex + 1) * 12;
+  if (hireDate <= planStart) return yearEndMonth;
+  const m = (hireDate.getFullYear()-planStart.getFullYear())*12 + (hireDate.getMonth()-planStart.getMonth());
+  return Math.max(0, yearEndMonth - m);
+}
+
+function calculate() {
+  // params
+  const pool = +$('poolTeam').value || 0;
+  const w = [ (+$('w1').value||0)/100, (+$('w2').value||0)/100, (+$('w3').value||0)/100 ];
+  const tgt = [ +$('tgt1').value||0, +$('tgt2').value||0, +$('tgt3').value||0 ];
+  const minService = +$('minService').value || 0;
+  const useCatchup = $('useCatchup').value === 'yes';
+  const planStart = new Date($('planStart').value);
+  const curve = {
+    ta:(+$('threshAch').value||0)/100, tp:(+$('threshPay').value||0)/100,
+    gta:(+$('tgtAch').value||0)/100,   gtp:(+$('tgtPay').value||0)/100,
+    sa:(+$('stretchAch').value||0)/100, sp:(+$('stretchPay').value||0)/100,
+  };
+
+  // revenue per year
+  const rev = YEARS.map((y,i) => {
+    if (mode === 'dollar') return +$('rev'+y).value || 0;
+    return (+$('pct'+y).value||0)/100 * tgt[i];
+  });
+  const ach = rev.map((r,i) => tgt[i]>0 ? r/tgt[i] : 0);
+  const gate = YEARS.map(y => $('gate'+y).value === 'pass' ? 1 : 0);
+  const perf = ach.map(a => payoutCurve(a, curve));
+
+  // gate-status labels
+  YEARS.forEach((y,i) => {
+    const el = $('gatestat'+y); if(!el) return;
+    const ok = gate[i] && perf[i] > 0;
+    el.className = 'gate-status ' + (ok ? 'pass':'fail');
+    el.textContent = `${pctWhole(ach[i])} of target → ${pctWhole(perf[i])} payout · gate ${gate[i]?'PASS':'FAIL'}`;
+  });
+
+  // pool tranches w/ optional catch-up
+  const tr = w.map(x => pool * x);
+  const f = perf.map((p,i) => p * gate[i]);
+  const annual = tr.map((t,i) => t * f[i]);
+
+  let catchup = [0,0,0];
+  if (useCatchup) {
+    const aCum2 = (tgt[0]+tgt[1])>0 ? (rev[0]+rev[1])/(tgt[0]+tgt[1]) : 0;
+    const aCum3 = (tgt[0]+tgt[1]+tgt[2])>0 ? (rev[0]+rev[1]+rev[2])/(tgt[0]+tgt[1]+tgt[2]) : 0;
+    const pCum2 = payoutCurve(aCum2, curve), pCum3 = payoutCurve(aCum3, curve);
+    const cumEnt2 = pCum2 * (tr[0]+tr[1]);
+    catchup[1] = gate[1] ? Math.max(0, cumEnt2 - (annual[0]+annual[1])) : 0;
+    const cumEnt3 = pCum3 * (tr[0]+tr[1]+tr[2]);
+    const paidBefore3 = annual[0]+annual[1]+catchup[1]+annual[2];
+    catchup[2] = gate[2] ? Math.max(0, cumEnt3 - paidBefore3) : 0;
+  }
+  const poolYear = annual.map((a,i) => a + catchup[i]);
+
+  // points
+  const pts = roster.map(p => {
+    const hire = new Date(p.hire);
+    return YEARS.map((y,i) => {
+      const tenure = monthsSincePlanStart(i, planStart, hire);
+      return tenure >= minService ? tenure : 0;
+    });
+  });
+  const totalPts = YEARS.map((y,i) => pts.reduce((s,pp) => s + pp[i], 0));
+  const perPt = poolYear.map((py,i) => totalPts[i]>0 ? py/totalPts[i] : 0);
+
+  // ---- render pool grid ----
+  const pg = $('poolGrid');
+  pg.innerHTML = '';
+  YEARS.forEach((y,i) => {
+    const div = document.createElement('div');
+    div.className = 'pool-card' + (poolYear[i]===0?' zero':'');
+    let d = `${pctWhole(w[i])} of pool`;
+    if (catchup[i] > 0) d += ` · incl. ${fmtShort(catchup[i])} catch-up`;
+    div.innerHTML = `<div class="pl">Year ${y} · ${YEAR_LABELS[y]}</div><div class="pa">${fmt(poolYear[i])}</div><div class="pd">${d}</div>`;
+    pg.appendChild(div);
+  });
+  const totalPool = poolYear.reduce((a,b)=>a+b,0);
+  const maxPool = pool * (curve.sp); // if everything maxed
+  const td = document.createElement('div');
+  td.className = 'pool-card total';
+  td.innerHTML = `<div class="pl">3-Year total</div><div class="pa">${fmt(totalPool)}</div><div class="pd">of $${pool.toLocaleString()} base pool</div>`;
+  pg.appendChild(td);
+
+  const noteEl = $('poolNote');
+  if (totalPool === 0) noteEl.textContent = 'No payout this scenario — every year either missed the 70% revenue floor or failed the 35% margin gate.';
+  else {
+    let parts = [`This scenario pays out ${fmt(totalPool)} of the pool across three years.`];
+    if (catchup.some(c=>c>0)) parts.push('A slow year was recovered through catch-up at a later measurement date.');
+    noteEl.textContent = parts.join(' ');
+  }
+
+  // ---- per-point banner ----
+  const pb = $('perptBanner');
+  pb.innerHTML = YEARS.map((y,i) =>
+    `<div class="pp"><div class="k">Y${y} $/point</div><div class="v">${perPt[i]>0?fmt(perPt[i]):'—'}</div></div>`
+  ).join('') +
+    `<div class="pp"><div class="k">Team size</div><div class="v">${roster.length}</div></div>` +
+    `<div class="pp"><div class="k">Total points Y1/Y2/Y3</div><div class="v" style="font-size:14px;">${totalPts[0]} / ${totalPts[1]} / ${totalPts[2]}</div></div>`;
+
+  // ---- per-person rows ----
+  let footPay = [0,0,0];
+  roster.forEach((p, idx) => {
+    const pp = pts[idx];
+    const pay = YEARS.map((y,i) => pp[i] * perPt[i]);
+    pay.forEach((v,i)=>footPay[i]+=v);
+    const ptsEl = $('pts-'+p.id);
+    if (ptsEl) ptsEl.innerHTML = YEARS.map((y,i)=> pp[i]>0 ? pp[i] : '<span class="not-vested">—</span>').join(' / ');
+    for (let i=0;i<3;i++){ const el=$('pay'+(i+1)+'-'+p.id); if(el) el.textContent = pay[i]>0?fmt(pay[i]):'—'; }
+    const tEl = $('payt-'+p.id); const tot = pay.reduce((a,b)=>a+b,0);
+    if (tEl) tEl.textContent = tot>0?fmt(tot):'—';
+  });
+
+  // ---- footer ----
+  const ft = $('rosterFoot');
+  if (roster.length === 0) {
+    ft.innerHTML = `<tr class="foot"><td colspan="8" style="text-align:center;color:var(--stone);font-weight:600;">Add people above to see how the pool splits.</td></tr>`;
+  } else {
+    const grand = footPay.reduce((a,b)=>a+b,0);
+    ft.innerHTML = `<tr class="foot">
+      <td>TEAM TOTAL</td><td></td>
+      <td class="ctr">${totalPts[0]} / ${totalPts[1]} / ${totalPts[2]}</td>
+      <td class="num">${fmt(footPay[0])}</td>
+      <td class="num">${fmt(footPay[1])}</td>
+      <td class="num">${fmt(footPay[2])}</td>
+      <td class="num">${fmt(grand)}</td><td></td>
+    </tr>`;
+  }
+}
+
+// ---------- reset ----------
+$('resetBtn').addEventListener('click', () => {
+  const d = { poolTeam:2000000, w1:10,w2:25,w3:65, tgt1:4300000,tgt2:15700000,tgt3:29600000,
+    threshAch:70,threshPay:50,tgtAch:100,tgtPay:100,stretchAch:120,stretchPay:150,
+    planStart:'2027-01-01', minService:6 };
+  for (const [k,v] of Object.entries(d)) if($(k)) $(k).value = v;
+  $('useCatchup').value='yes';
+  buildScenarioGrid(); calculate();
+});
+
+// advanced inputs trigger recalc + rebuild scenario (targets shown there)
+['poolTeam','w1','w2','w3','tgt1','tgt2','tgt3','threshAch','threshPay','tgtAch','tgtPay','stretchAch','stretchPay','planStart','minService','useCatchup'].forEach(id => {
+  $(id).addEventListener('input', () => { if(['tgt1','tgt2','tgt3'].includes(id)) buildScenarioGrid(); calculate(); });
+  $(id).addEventListener('change', () => { if(['tgt1','tgt2','tgt3'].includes(id)) buildScenarioGrid(); calculate(); });
+});
+
+// ---------- init ----------
+buildScenarioGrid();
+defaultRoster.forEach(d => addPerson(d));
+renderRoster();
+calculate();
+</script>
+</body>
+</html>
